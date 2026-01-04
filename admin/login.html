@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>影院后台管理系统 - 登录</title>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+    <style>
+        body { background-color: #2F4056; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .admin-login-box { width: 380px; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+        .admin-title { text-align: center; font-size: 22px; margin-bottom: 30px; color: #333; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="admin-login-box">
+    <div class="admin-title">🎬 影院后台管理</div>
+    <form class="layui-form">
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-username"></i></div>
+                <input type="text" id="admin_user" placeholder="管理员账号" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-password"></i></div>
+                <input type="password" id="admin_pwd" placeholder="管理员密码" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <button class="layui-btn layui-btn-fluid layui-btn-theme" type="button" onclick="adminLogin()">安全登录</button>
+        </div>
+    </form>
+</div>
+
+<script src="../layui/layui.js"></script>
+<script>
+    // 在你的登录按钮点击事件中
+    function adminLogin() {
+        const phone = document.getElementById('admin_user').value;
+        const pwd = document.getElementById('admin_pwd').value;
+
+        if(!phone || !pwd) {
+            layui.layer.msg('手机号或密码不能为空');
+            return;
+        }
+
+        // 💡 路径已修正为 /employee/login
+        fetch('/employee/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                phone: phone,
+                password: pwd
+            })
+        }).then(res => res.json()).then(res => {
+            if(res.success) {
+                layui.layer.msg('登录成功，欢迎回来', {icon: 1});
+                // 💡 关键：存储管理员完整信息
+                sessionStorage.setItem("adminInfo", JSON.stringify(res.data));
+
+                setTimeout(() => {
+                    // 💡 跳转到你的管理主页
+                    location.href = 'index.html';
+                }, 1000);
+            } else {
+                layui.layer.msg(res.message || '手机号或密码错误', {icon: 2});
+            }
+        });
+    }
+</script>
+</body>
+</html>

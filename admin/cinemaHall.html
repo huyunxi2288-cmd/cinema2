@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>影厅管理</title>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+</head>
+<body style="padding:20px;">
+
+<div class="layui-card" style="padding:20px;">
+    <h2>🏢 影厅管理</h2>
+    <hr>
+
+    <div class="layui-form">
+        <div class="layui-form-item">
+            <div class="layui-input-inline" style="width: 120px;">
+                <input type="text" id="hi" placeholder="影厅编号" class="layui-input">
+            </div>
+            <div class="layui-input-inline" style="width: 150px;">
+                <input type="text" id="hn" placeholder="影厅名称" class="layui-input">
+            </div>
+            <div class="layui-input-inline" style="width: 100px;">
+                <input type="number" id="sc" placeholder="座位数" class="layui-input">
+            </div>
+            <div class="layui-input-inline" style="width: 120px;">
+                <select id="st">
+                    <option value="">屏幕类型</option>
+                    <option value="IMAX">IMAX</option>
+                    <option value="2K">2K</option>
+                    <option value="3D">3D</option>
+                    <option value="4K">4K</option>
+                </select>
+            </div>
+            <button class="layui-btn" onclick="add()">确认添加</button>
+        </div>
+    </div>
+
+    <table class="layui-table">
+        <thead>
+        <tr>
+            <th>编号</th>
+            <th>影厅名称</th>
+            <th>座位数</th>
+            <th>屏幕类型</th>
+            <th style="width: 80px;">操作</th>
+        </tr>
+        </thead>
+        <tbody id="hl"></tbody>
+    </table>
+</div>
+
+<script src="https://unpkg.com/layui@2.9.0/dist/layui.js"></script>
+<script>
+    // 初始化 Layui 模块，确保下拉框渲染
+    layui.use(['form', 'layer'], function(){
+        layui.form.render();
+    });
+
+    // 加载列表
+    function ld(){
+        fetch('/cinemaHall/list?pageNum=1&pageSize=100')
+            .then(res => res.json())
+            .then(d => {
+                document.getElementById('hl').innerHTML = d.map(h => `
+                    <tr>
+                        <td>${(h.cinemaHallId || '').trim()}</td>
+                        <td>${h.cinemaHallName || '---'}</td>
+                        <td>${h.seatCount || 0}</td>
+                        <td><span class="layui-badge layui-bg-blue">${h.screenType || '普通'}</span></td>
+                        <td>
+                            <button class="layui-btn layui-btn-danger layui-btn-xs" onclick="dl('${h.cinemaHallId}')">删除</button>
+                        </td>
+                    </tr>`).join('');
+            });
+    }
+
+    // 添加影厅：整合所有新字段
+    function add(){
+        const id = document.getElementById('hi').value.trim();
+        const name = document.getElementById('hn').value.trim();
+        const seats = document.getElementById('sc').value;
+        const type = document.getElementById('st').value;
+
+        if(!id || !name || !seats || !type) {
+            layui.layer.msg('请填写完整的影厅信息（含座位和类型）', {icon: 5});
+            return;
+        }
+
+        const data = {
+            cinemaHallId: id,
+            cinemaHallName: name,
+            seatCount: parseInt(seats),
+            screenType: type
+        };
+
+        fetch('/cinemaHall/add', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        }).then(res => {
+            if(res.ok) {
+                layui.layer.msg('影厅录入成功', {icon: 1});
+                // 清空输入
+                document.getElementById('hi').value = '';
+                document.getElementById('hn').value = '';
+                document.getElementById('sc').value = '';
+                ld();
+            }
+        });
+    }
+
+    // 删除影厅
+    function dl(id){
+        layui.layer.confirm('确定要删除该影厅吗？', {icon: 3, title:'提示'}, function(index){
+            fetch('/cinemaHall/delete/' + encodeURIComponent(id.trim()), { method: 'DELETE' })
+                .then(res => {
+                    if(res.ok) {
+                        layui.layer.msg('删除成功');
+                        ld();
+                    } else {
+                        layui.layer.msg('删除失败，可能有关联场次');
+                    }
+                    layui.layer.close(index);
+                });
+        });
+    }
+
+    ld();
+</script>
+</body>
+</html>

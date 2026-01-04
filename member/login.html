@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>影院系统 - 会员登录</title>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+    <style>
+        body { background-color: #2F4056; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { width: 380px; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+        .title { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 30px; color: #333; }
+        .footer-links { text-align: center; margin-top: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="title">🎬 影院会员登录</div>
+    <form class="layui-form">
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-cellphone"></i></div>
+                <input type="text" id="phone" placeholder="请输入手机号" class="layui-input" lay-verify="required|phone" value="18832101111">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-password"></i></div>
+                <input type="password" id="password" placeholder="请输入密码" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <button class="layui-btn layui-btn-fluid" type="button" id="loginBtn">立 即 登 录</button>
+        </div>
+        <div class="footer-links">
+            <span style="color: #999;">还没有账号？</span>
+            <a href="register.html" style="color: #01AAED;">立即注册</a>
+        </div>
+    </form>
+</div>
+
+<script src="../layui/layui.js"></script>
+<script>
+    document.getElementById("loginBtn").onclick = function() {
+        const phone = document.getElementById("phone").value;
+        const password = document.getElementById("password").value;
+
+        if(!phone || !password) {
+            layui.layer.msg('手机号或密码不能为空', {icon: 5, shift: 6});
+            return;
+        }
+
+        fetch('/api/member/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, password })
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success && res.data.success) {
+                    layui.layer.msg('登录成功', {icon: 1, time: 1000}, function(){
+                        const memberData = res.data.data || res.data;
+                        const id = memberData["观众编号"] || memberData.audienceId;
+                        localStorage.setItem("audienceId", id);
+                        window.location.href = "member-home.html";
+                    });
+                } else {
+                    layui.layer.msg(res.message || "登录失败", {icon: 2});
+                }
+            })
+            .catch(() => {
+                layui.layer.msg("服务器连接失败", {icon: 2});
+            });
+    };
+</script>
+</body>
+</html>

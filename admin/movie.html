@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>电影管理</title>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+</head>
+<body style="padding:20px;">
+
+<div class="layui-card" style="padding:20px;">
+    <h2>🎬 电影管理</h2><hr>
+
+    <div class="layui-form" lay-filter="movieForm">
+        <div class="layui-form-item">
+            <div class="layui-input-inline" style="width: 100px;">
+                <input type="text" id="movie_id" placeholder="编号" class="layui-input">
+            </div>
+            <div class="layui-input-inline" style="width: 150px;">
+                <input type="text" id="movie_name" placeholder="电影名称" class="layui-input">
+            </div>
+            <div class="layui-input-inline" style="width: 90px;">
+                <input type="number" id="movie_duration" placeholder="时长(分)" class="layui-input" value="120">
+            </div>
+            <div class="layui-input-inline" style="width: 120px;">
+                <input type="text" id="movie_director" placeholder="导演" class="layui-input">
+            </div>
+            <div class="layui-input-inline" style="width: 100px;">
+                <select id="movie_type" lay-search>
+                    <option value="">类型</option>
+                    <option value="科幻">科幻</option>
+                    <option value="喜剧">喜剧</option>
+                    <option value="动漫">动漫</option>
+                    <option value="古装">古装</option>
+                    <option value="3D">3D</option>
+                    <option value="爱情">爱情</option>
+                    <option value="动作">动作</option>
+                </select>
+            </div>
+            <div class="layui-input-inline" style="width: 130px;">
+                <input type="date" id="movie_date" class="layui-input">
+            </div>
+            <button class="layui-btn" onclick="addMovie()">确认录入</button>
+        </div>
+    </div>
+
+    <table class="layui-table">
+        <thead>
+        <tr>
+            <th>编号</th>
+            <th>名称</th>
+            <th>时长(分)</th> <th>导演</th>
+            <th>类型</th>
+            <th>上映日期</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="movieList"></tbody>
+    </table>
+</div>
+
+<script src="../layui/layui.js"></script>
+
+<script>
+    layui.use(['form', 'layer'], function(){
+        const form = layui.form;
+        form.render();
+    });
+
+    // 1. 加载电影列表
+    function load(){
+        fetch('/movie/list?pageNum=1&pageSize=100')
+            .then(res => res.json())
+            .then(data => {
+                const html = data.map(m => `
+                    <tr>
+                        <td>${m.movieId || '---'}</td>
+                        <td>${m.movieName || '---'}</td>
+                        <td><span class="layui-badge layui-bg-blue">${m.duration || 0}</span></td>
+                        <td>${m.director || '---'}</td>
+                        <td>${m.type || '---'}</td>
+                        <td>${m.releaseDate ? m.releaseDate.substring(0,10) : '---'}</td>
+                        <td>
+                            <button class="layui-btn layui-btn-danger layui-btn-xs" onclick="del('${m.movieId}')">删除</button>
+                        </td>
+                    </tr>`).join('');
+                document.getElementById('movieList').innerHTML = html;
+            });
+    }
+
+    // 2. 确认录入
+    function addMovie() {
+        const data = {
+            movieId: document.getElementById('movie_id').value,
+            movieName: document.getElementById('movie_name').value,
+            duration: document.getElementById('movie_duration').value, // 💡 获取动态输入的时长
+            director: document.getElementById('movie_director').value,
+            type: document.getElementById('movie_type').value,
+            releaseDate: document.getElementById('movie_date').value,
+            description: '无'
+        };
+
+        if(!data.movieId || !data.movieName || !data.duration) {
+            layui.layer.msg('请填写完整信息（含时长）');
+            return;
+        }
+
+        fetch('/movie/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        }).then(res => {
+            if(res.ok) {
+                layui.layer.msg('录入成功');
+                // 清空输入框
+                document.getElementById('movie_id').value = '';
+                document.getElementById('movie_name').value = '';
+                load();
+            }
+        });
+    }
+
+    function del(id){
+        layui.layer.confirm('确定要删除吗？', {icon: 3, title:'提示'}, function(index){
+            fetch('/movie/delete/' + id, { method: 'DELETE' })
+                .then(res => {
+                    if (res.ok) {
+                        layui.layer.msg('删除成功', {icon: 1});
+                        load();
+                    } else {
+                        layui.layer.alert('删除失败：该电影已安排排片场次。', { icon: 2 });
+                    }
+                    layui.layer.close(index);
+                });
+        });
+    }
+
+    load();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+    <meta charset="UTF-8">
+    <title>我的影票</title>
+    <style>
+        body { background-color: #f4f6f9; padding: 20px; }
+        .ticket-card {
+            background: #fff;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            display: flex;
+            border-left: 6px solid #1E9FFF; /* 蓝色侧边条 */
+        }
+        .ticket-body { padding: 15px; flex-grow: 1; position: relative; }
+        .movie-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 8px; }
+        .info-row { font-size: 14px; color: #666; margin: 4px 0; }
+        .info-label { color: #999; margin-right: 8px; }
+        .ticket-price {
+            position: absolute; right: 20px; top: 15px;
+            font-size: 20px; color: #FF5722; font-weight: bold;
+        }
+        .status-tag {
+            position: absolute; right: 20px; bottom: 15px;
+            padding: 2px 8px; border-radius: 4px; font-size: 12px;
+            background: #e1f5fe; color: #01579b;
+        }
+        /* 虚线分割效果 */
+        .ticket-edge {
+            width: 20px; background: #fff;
+            border-left: 2px dashed #f4f6f9;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ticket-card:hover { transform: scale(1.02); transition: all 0.3s; }
+    </style>
+</head>
+<body>
+<div class="layui-container">
+    <h2 style="margin-bottom: 20px; color: #333;"><i class="layui-icon layui-icon-ticket"></i> 我的电影票</h2>
+    <div id="ticketContainer">
+        <div style="text-align: center; color: #999; padding-top: 50px;">正在努力加载您的影票...</div>
+    </div>
+</div>
+
+<script src="../layui/layui.js"></script>
+<script src="../js/member-order.js"></script>
+</body>
+</html>

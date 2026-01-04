@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>影院系统 - 会员注册</title>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+    <style>
+        body { background-color: #2F4056; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .reg-card { width: 380px; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+        .title { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 30px; color: #333; }
+        .footer-links { text-align: center; margin-top: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="reg-card">
+    <div class="title">🎬 会 员 注 册</div>
+    <form class="layui-form">
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-username"></i></div>
+                <input type="text" id="nick" placeholder="设置您的昵称" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-cellphone"></i></div>
+                <input type="text" id="phone" placeholder="请输入手机号" class="layui-input" lay-verify="required|phone">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-password"></i></div>
+                <input type="password" id="password" placeholder="设置登录密码（不少于6位）" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <!-- 新增：确认密码输入框 -->
+        <div class="layui-form-item">
+            <div class="layui-input-wrap">
+                <div class="layui-input-prefix"><i class="layui-icon layui-icon-password"></i></div>
+                <input type="password" id="confirmPwd" placeholder="请确认登录密码" class="layui-input" lay-verify="required">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <button class="layui-btn layui-btn-fluid layui-btn-normal" type="button" onclick="doRegister()">注 册 账 号</button>
+        </div>
+        <div class="footer-links">
+            <a href="login.html" style="color: #999;">已有账号？返回登录</a>
+        </div>
+    </form>
+</div>
+
+<script src="../layui/layui.js"></script>
+<script>
+    function doRegister() {
+        const data = {
+            nick: document.getElementById("nick").value,
+            phone: document.getElementById("phone").value,
+            password: document.getElementById("password").value,
+            confirmPwd: document.getElementById("confirmPwd").value // 新增：获取确认密码
+        };
+
+        // 1. 校验必填项
+        if(!data.nick || !data.phone || !data.password || !data.confirmPwd) {
+            layui.layer.msg('请填写完整信息', {icon: 5, shift: 6});
+            return;
+        }
+
+        // 2. 校验密码长度（不少于6位）
+        if(data.password.length < 6) {
+            layui.layer.msg('密码长度不得少于6位，请重新设置', {icon: 5, shift: 6});
+            document.getElementById("password").focus();
+            return;
+        }
+
+        // 3. 新增：校验两次密码是否一致
+        if(data.password !== data.confirmPwd) {
+            layui.layer.msg('两次输入的密码不一致，请重新输入', {icon: 5, shift: 6});
+            document.getElementById("confirmPwd").focus(); // 聚焦到确认密码框
+            return;
+        }
+
+        // 发起注册请求（仅传password，confirmPwd无需传给后端）
+        fetch("http://localhost:8080/api/member/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                nick: data.nick,
+                phone: data.phone,
+                password: data.password
+            })
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success) {
+                    // 存储audienceId（和登录逻辑对齐）
+                    const memberData = res.data;
+                    const id = memberData["观众编号"] || memberData.audienceId;
+                    localStorage.setItem("audienceId", id);
+
+                    layui.layer.msg('注册成功！正在跳转...', {icon: 1, time: 1000}, function(){
+                        localStorage.setItem("member", JSON.stringify(res.data));
+                        window.location.href = "member-home.html";
+                    });
+                } else {
+                    layui.layer.msg(res.message || '注册失败', {icon: 2});
+                }
+            });
+    }
+</script>
+</body>
+</html>

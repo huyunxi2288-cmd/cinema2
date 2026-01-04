@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>正在热映</title>
+    <link rel="stylesheet" href="../layui/css/layui.css">
+    <style>
+        body { background: #f4f6f9; padding: 20px; }
+        .movie-card {
+            background: #fff; border-radius: 12px; margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s;
+            overflow: hidden; display: flex;
+        }
+        .movie-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+
+        /* 质感海报位：深色渐变背景 */
+        .movie-poster {
+            width: 140px; height: 190px;
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; padding: 10px; box-sizing: border-box;
+        }
+
+        /* 艺术标题样式：垂直排列，带阴影和间距 */
+        .poster-text {
+            color: #d4af37; /* 金色质感 */
+            font-size: 18px;
+            font-weight: bold;
+            writing-mode: vertical-rl; /* 竖排文字 */
+            text-orientation: upright;
+            letter-spacing: 4px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-family: "Microsoft YaHei", serif;
+        }
+
+        .movie-info { padding: 15px 20px; flex-grow: 1; position: relative; }
+        .movie-name { font-size: 20px; font-weight: bold; color: #333; margin-bottom: 10px; }
+        .tag {
+            display: inline-block; padding: 2px 8px; background: #e1f5fe;
+            color: #01579b; border-radius: 4px; font-size: 12px; margin-right: 5px;
+        }
+        .info-item { color: #666; font-size: 14px; margin-top: 5px; }
+        .buy-btn-fixed {
+            position: absolute; right: 20px; bottom: 20px;
+            background: #FF5722 !important; border-radius: 20px !important;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="color: #333; font-weight: bold;">🍿 正在热映</h2>
+        <button class="layui-btn layui-btn-primary layui-btn-sm" onclick="location.href='member-home.html'">返回中心</button>
+    </div>
+    <div id="movieContainer">
+        <div style="text-align: center; color: #999; padding: 50px;">影片加载中...</div>
+    </div>
+</div>
+<script src="../js/member-movie.js"></script>
+</body>
+</html>
